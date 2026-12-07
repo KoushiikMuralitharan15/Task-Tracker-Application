@@ -1,0 +1,42 @@
+@HostAddress = https://localhost:7032
+
+### Register a new user
+POST {{HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "userName": "demo_user",
+  "password": "Password123!"
+}
+
+### Login
+POST {{HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "userName": "demo_user",
+  "password": "Password123!"
+}
+
+### Get tasks for a date (replace <JWT_TOKEN>)
+GET {{HostAddress}}/api/tasks?date=2026-12-07
+Authorization: Bearer <JWT_TOKEN>
+Accept: application/json
+
+### Create a task
+POST {{HostAddress}}/api/tasks
+Authorization: Bearer <JWT_TOKEN>
+Content-Type: application/json
+
+{
+  "clientName": "Acme Corp",
+  "projectName": "Portal",
+  "title": "Implement Clean Architecture",
+  "eta": 4.5,
+  "taskDate": "2026-12-07",
+  "assignedTo": "demo_user",
+  "assignedBy": "lead_user",
+  "supportType": "Development",
+  "priorityType": "High",
+  "descriptionField": "Refactor API to Clean Architecture"
+}
