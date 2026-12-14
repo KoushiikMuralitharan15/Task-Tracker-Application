@@ -57,6 +57,7 @@ public sealed class UserRepository : IUserRepository
         return new User
         {
             UserId = reader.GetGuid(reader.GetOrdinal("UserId")),
+            Email = reader.GetString(reader.GetOrdinal("Email")),
             PasswordHash = reader.GetString(reader.GetOrdinal("passcode"))
         };
     }
