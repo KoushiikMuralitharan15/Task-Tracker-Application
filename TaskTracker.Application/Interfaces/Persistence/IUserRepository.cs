@@ -4,6 +4,6 @@ namespace TaskTracker.Application.Interfaces.Persistence;
 
 public interface IUserRepository
 {
-    Task<int> AddAsync(User user, CancellationToken cancellationToken = default);
-    Task<User?> GetByUserNameAsync(string userName, CancellationToken cancellationToken = default);
+    Task<Guid> AddAsync(User user, CancellationToken cancellationToken = default);
+    Task<User?> GetByUserNameAsync(string email, CancellationToken cancellationToken = default);
 }

@@ -25,34 +25,34 @@ public sealed class AuthService : IAuthService
 
     public async Task<AuthResponseDto> RegisterAsync(RegisterRequestDto request, CancellationToken cancellationToken = default)
     {
-        string userName = request.UserName.Trim();
-        if (string.IsNullOrWhiteSpace(userName))
+        string userEmail = request.Email.Trim();
+        if (string.IsNullOrWhiteSpace(userEmail))
         {
             throw new ValidationException("Username cannot be empty.");
         }
 
-        User? existing = await _userRepository.GetByUserNameAsync(userName, cancellationToken);
+        User? existing = await _userRepository.GetByUserNameAsync(userEmail, cancellationToken);
         if (existing is not null)
         {
-            throw new ConflictException($"Username '{userName}' is already taken.");
+            throw new ConflictException($"The email '{userEmail}' is already used.");
         }
 
         var user = new User
         {
-            UserName = userName,
+            Email = userEmail,
             PasswordHash = _passwordHasher.Hash(request.Password)
         };
 
         user.UserId = await _userRepository.AddAsync(user, cancellationToken);
         var (token, expiresAtUtc) = _jwtTokenGenerator.GenerateToken(user);
 
-        return new AuthResponseDto(user.UserId, user.UserName, token, expiresAtUtc);
+        return new AuthResponseDto(user.UserId, user.Email, token, expiresAtUtc);
     }
 
     public async Task<AuthResponseDto> LoginAsync(LoginRequestDto request, CancellationToken cancellationToken = default)
     {
-        string userName = request.UserName.Trim();
-        User? user = await _userRepository.GetByUserNameAsync(userName, cancellationToken);
+        string userEmail = request.Email.Trim();
+        User? user = await _userRepository.GetByUserNameAsync(userEmail, cancellationToken);
 
         if (user is null || !_passwordHasher.Verify(request.Password, user.PasswordHash))
         {
@@ -60,6 +60,6 @@ public sealed class AuthService : IAuthService
         }
 
         var (token, expiresAtUtc) = _jwtTokenGenerator.GenerateToken(user);
-        return new AuthResponseDto(user.UserId, user.UserName, token, expiresAtUtc);
+        return new AuthResponseDto(user.UserId, user.Email, token, expiresAtUtc);
     }
 }

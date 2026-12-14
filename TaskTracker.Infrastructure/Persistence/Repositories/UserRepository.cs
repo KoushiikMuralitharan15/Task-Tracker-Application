@@ -15,22 +15,28 @@ public sealed class UserRepository : IUserRepository
         _connectionFactory = connectionFactory;
     }
 
-    public async Task<int> AddAsync(User user, CancellationToken cancellationToken = default)
+    public async Task<Guid> AddAsync(User user, CancellationToken cancellationToken = default)
     {
         await using SqlConnection connection = await _connectionFactory.CreateOpenConnectionAsync(cancellationToken);
         await using SqlCommand command = SqlConnectionFactory.CreateStoredProcedure(connection, "sp_add_user");
 
-        command.Parameters.Add("@userName", SqlDbType.NVarChar, 100).Value = user.UserName;
+        command.Parameters.Add("@userName", SqlDbType.NVarChar, 100).Value = user.Email;
         command.Parameters.Add("@password", SqlDbType.NVarChar, 255).Value = user.PasswordHash;
 
         try
         {
             object? result = await command.ExecuteScalarAsync(cancellationToken);
-            return Convert.ToInt32(result);
+            if (result is Guid userId)
+            {
+                return userId;
+            }
+
+            throw new DataException(
+            "The stored procedure did not return a valid UserId.");
         }
         catch (SqlException ex) when (ex.Number is 2601 or 2627 or 50001)
         {
-            throw new ConflictException($"Username '{user.UserName}' is already taken.");
+            throw new ConflictException($"A user with this email '{user.Email}' already exists.");
         }
     }
 
@@ -50,8 +56,7 @@ public sealed class UserRepository : IUserRepository
 
         return new User
         {
-            UserId = reader.GetInt32(reader.GetOrdinal("UserId")),
-            UserName = reader.GetString(reader.GetOrdinal("UserName")),
+            UserId = reader.GetGuid(reader.GetOrdinal("UserId")),
             PasswordHash = reader.GetString(reader.GetOrdinal("passcode"))
         };
     }
